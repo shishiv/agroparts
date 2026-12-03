@@ -27,6 +27,7 @@ Aceitar XLSX foi deixado para depois: o primeiro passo é só CSV.
 ## Consequências
 
 O arquivo não sai do navegador, e isso pode ser provado pelo registro de rede.
+Desde 03/12/2026, uma Content-Security-Policy em `public/_headers` (só `/diagnostico`) faz o próprio navegador bloquear todo pedido que a página tentar: `connect-src 'none'` vale até para o próprio site, e a política não deixa carregar nada de outro domínio. Quem mudar a página para fazer um pedido de rede precisa mudar a política, e isso aparece no diff.
 O pacote da página carrega os corpora públicos (cerca de 40 kB comprimidos). O motor passa a existir em dois lugares de execução, as funções e o navegador, sobre o mesmo código.
 O desempenho depende do aparelho da pessoa. Arquivos muito grandes em celular não foram medidos.
 Não há contagem de uso nesta página.
