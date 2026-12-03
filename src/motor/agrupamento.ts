@@ -135,8 +135,8 @@ export function fnv1a32(texto: string): number {
 }
 
 /**
- * Semente da amostra que a página de diagnóstico baixa. A fatia 4 a congela no pré-registro de F2,
- * em commit anterior à leitura do arquivo da usina, e um teste confere que as duas são iguais.
+ * Semente da amostra que a página de diagnóstico baixa. O pré-registro de F2 (`dados/preregistro/f2-agrupamento.json`)
+ * a congelou em commit anterior à leitura do arquivo da usina, e `tests/preregistro.test.ts` confere que as duas são iguais.
  */
 export const SEMENTE_DA_AMOSTRA = "f2-agrupamento-v1";
 
