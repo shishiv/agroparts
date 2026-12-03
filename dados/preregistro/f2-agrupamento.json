@@ -1,0 +1,102 @@
+{
+ "versao": "f2-agrupamento-v1",
+ "registrado_em": "2026-12-03",
+ "registrado_por": "worker agent Kiro (firstmate), que transcreve o texto gravado pelo worker agroparts-pacote-diego; revisão humana da equipe pendente",
+ "aviso": "Congelado em commit próprio, antes de qualquer arquivo de usina. As regras não mudam depois que o resultado chegar. Se alguma regra precisar mudar, ela vale só para uma usina nova, com outro pré-registro (f2-agrupamento-v2) gravado antes do arquivo dela, e este continua publicado (ADR 0014).",
+ "visto_antes_do_registro": "Nenhum dado de usina. Nenhum arquivo de usina foi visto para escrever este texto, nem para transcrevê-lo.",
+ "texto_de_origem": {
+  "arquivo": "pre-registro-a1.md",
+  "gravado_em": "2026-12-03T12:51-03:00",
+  "sha256": "85771535676294a087005f0e4b1f4cd11e840a53e24520a0ee8cb5840176f621",
+  "relacao": "Este arquivo transcreve esse texto sem mudar regra nem número. O texto de origem dá o nome da usina e da pessoa de contato. Aqui elas aparecem como a usina, porque o repositório é público e não cita o nome de nenhuma usina."
+ },
+ "pergunta": "O agrupamento que a usina já faz põe no mesmo código rolamentos que são peças diferentes, por exemplo com vedação, blindagem ou folga diferentes? E uma pessoa da usina confirma que essas peças são mesmo diferentes?",
+ "o_que_conta": "O teste conta peças diferentes que a usina juntou num código só (ideia I178). Ele não conta códigos repetidos.",
+ "fontes_das_regras": [
+  "A aposta A1 do plano de apostas da AgroParts.",
+  "As ideias I55 e I178 do brainstorm (linhas 69 e 192 do ledger).",
+  "Os critérios da fase F2, em specs/f2-sku-contra-agrupamento/README.md, seção \"Critérios\".",
+  "O sorteio que a página já faz, em src/motor/agrupamento.ts (funções amostrar e fnv1a32, constante SEMENTE_DA_AMOSTRA)."
+ ],
+ "quem_roda": "A pessoa que a usina indicar abre https://agroparts.pages.dev/diagnostico no computador dela. Ela escolhe a planilha do cadastro de material e, em \"Coluna do agrupamento da usina\", a coluna com o código que a usina dá a cada grupo. A planilha não sai do computador dela.",
+ "definicoes": {
+  "grupo_da_usina": "Todos os códigos que têm o mesmo valor na coluna do agrupamento.",
+  "mistura": "Um grupo da usina com 2 ou mais códigos que a página lê como 2 ou mais peças diferentes. A página mostra o total como \"grupos que misturam peças\". Aqui ele se chama M.",
+  "amostra": "As misturas que a pessoa vai julgar. O tamanho dela é n: 20, ou M quando M é menor que 20 (n = min(20, M)).",
+  "confirmada": "Uma mistura da amostra em que a pessoa diz que as peças são mesmo diferentes e não deviam ter o mesmo código. O total de confirmadas se chama c."
+ },
+ "parametros": {
+  "semente": "f2-agrupamento-v1",
+  "tamanho_maximo_da_amostra": 20,
+  "minimo_de_misturas": 10,
+  "minimo_de_confirmadas": "a metade de n, arredondada para cima"
+ },
+ "sorteio": {
+  "quem_escolhe": "Ninguém escolhe as misturas, nem a AgroParts nem a usina. A página sorteia sozinha.",
+  "passos": [
+   "Para cada mistura, ela junta a semente (o texto fixo de parametros.semente), um byte zero e o código do grupo da usina, e calcula o número FNV-1a de 32 bits desse texto.",
+   "Ela põe as misturas em ordem crescente desse número. Num empate, vale a ordem do código do grupo.",
+   "Ela pega as n primeiras."
+  ],
+  "depende_so_de": "A semente e os códigos dos grupos. A ordem das linhas na planilha não muda nada, e o mesmo arquivo dá sempre a mesma amostra.",
+  "semente_no_ar": "A semente é o valor que a página no ar usa em 03/12/2026, conferido no código e no arquivo publicado.",
+  "amostra_baixada": "A pessoa baixa a amostra pelo botão \"Baixar amostra para a usina julgar (CSV)\". Só contam os grupos desse arquivo. Um grupo que a pessoa julgar fora dele não entra na conta."
+ },
+ "julgamento": [
+  "A amostra tem uma linha por código, e cada linha diz o grupo, o texto original e o que difere (por exemplo \"folga radial C3 x CN\").",
+  "Para cada grupo, a pessoa escreve \"sim\" na coluna distincao_real se as peças são mesmo diferentes, ou \"não\" se são a mesma peça. Ela pode conferir no catálogo do fabricante ou na prateleira.",
+  "Um grupo conta como confirmado quando tem \"sim\" e nenhum \"não\". Um grupo sem resposta conta como não confirmado."
+ ],
+ "volta_para_a_equipe": {
+  "o_que": "Só números. Nenhum código, descrição ou nome de grupo.",
+  "contagens": [
+   "Se a planilha tinha a coluna do agrupamento (sim ou não).",
+   "Os números do topo da página: itens lidos, na família coberta, fora da família.",
+   "Os números de \"Agrupamento da sua usina\": grupos que misturam peças (M), grupos sem mistura, grupos com cadastro em dúvida, grupos de um cadastro só.",
+   "n, o número de grupos na amostra.",
+   "c, o número de grupos confirmados.",
+   "Se a pessoa quiser: entre os confirmados, quantos diferem na proteção (vedação ou blindagem) e quantos na folga. A coluna atributos_que_diferem da amostra diz isso. Esse número descreve o resultado e não decide nada."
+  ]
+ },
+ "veredito": {
+  "leitura": "Leia as regras nesta ordem. A primeira que valer decide.",
+  "regras": [
+   {
+    "ordem": 1,
+    "rotulo": "Inconclusivo",
+    "rotulo_no_repositorio": "INCONCLUSIVE",
+    "regra": "Se a usina não rodar o teste, ou se não houver agrupamento: a planilha não tem a coluna, ou nenhum grupo tem 2 ou mais códigos (misturas, sem mistura e em dúvida somam zero)."
+   },
+   {
+    "ordem": 2,
+    "rotulo": "Morre",
+    "rotulo_no_repositorio": "NOT VERIFIED",
+    "regra": "Se M for menor que 10, ou se c for zero. Então o agrupamento da usina já respeita a peça, e a AgroParts não tem o que mostrar a ela."
+   },
+   {
+    "ordem": 3,
+    "rotulo": "Passa",
+    "rotulo_no_repositorio": "VERIFIED",
+    "regra": "Se c for pelo menos a metade de n, arredondada para cima."
+   },
+   {
+    "ordem": 4,
+    "rotulo": "Inconclusivo",
+    "rotulo_no_repositorio": "INCONCLUSIVE",
+    "regra": "No resto: a pessoa confirmou algumas misturas, mas menos da metade."
+   }
+  ],
+  "exemplos": [
+   { "M": "35", "n": "20", "passa_com_c": "10 a 20", "inconclusivo_com_c": "1 a 9", "morre_com_c": "0" },
+   { "M": "15", "n": "15", "passa_com_c": "8 a 15", "inconclusivo_com_c": "1 a 7", "morre_com_c": "0" },
+   { "M": "10", "n": "10", "passa_com_c": "5 a 10", "inconclusivo_com_c": "1 a 4", "morre_com_c": "0" },
+   { "M": "9 ou menos", "n": "até 9", "passa_com_c": "nunca", "inconclusivo_com_c": "nunca", "morre_com_c": "qualquer c" }
+  ],
+  "inconclusivo": "Inconclusivo não conta como passou. Não vale trocar a resposta da usina por dado inventado ou por um cadastro público. Depois de um inconclusivo, o Myke pode tentar outra usina."
+ },
+ "nao_muda_depois_de_ver_o_resultado": "A semente, o tamanho da amostra, a regra de quando um grupo conta como confirmado e os cortes (10 misturas, metade da amostra) ficam como estão aqui. Se alguma regra precisar mudar, ela vale só para uma usina nova, com outro pré-registro gravado antes do arquivo dela.",
+ "limites_conhecidos": [
+  "A página só lê rolamento rígido de esferas das séries 60, 62 e 63. Misturas de outras peças não entram em M.",
+  "Um grupo com um código que a página não leu aparece como \"com cadastro em dúvida\", e não como mistura, a menos que os códigos lidos já sejam peças diferentes."
+ ]
+}

@@ -72,6 +72,7 @@ a:hover { text-decoration-thickness: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pular { position: absolute; left: -999px; }
 .pular:focus { left: 1rem; top: 1rem; background: var(--papel); padding: 0.5rem 1rem; z-index: 10; }
+.sprites { position: absolute; }
 svg { flex: none; }
 
 h1, h2, h3 { font-family: var(--placa); font-weight: 700; line-height: 1.08; text-wrap: balance; margin: 0; }
